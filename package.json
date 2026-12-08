@@ -1,0 +1,11 @@
+{
+  "name": "json-diff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Compare two API responses and see exactly what changed.",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/diff.test.js"
+  },
+  "license": "MIT"
+}

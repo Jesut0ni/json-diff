@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON Diff: compare two API responses</title>
+  <meta name="claude:search" content="A developer tool for comparing two JSON documents side by side. Paste or drop a before and after API response and see every added, removed, changed or type-changed field with its path, as a table or a colour-coded tree. Similar to a text diff or diff checker, but aware of JSON structure, with options to match array items by id and ignore noisy fields.">
+  <meta name="description" content="Compare two JSON documents or API responses and see exactly what was added, removed or changed, including nested fields and type changes. Runs entirely in your browser.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f6feb'/><text x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='white' text-anchor='middle'>{±}</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>JSON Diff</h1>
+      <p class="tagline">Compare two API responses and see exactly what changed, down to nested fields and types.</p>
+    </div>
+    <p class="privacy" title="There is no server. Your JSON is never uploaded or saved.">🔒 Runs in your browser. Nothing is uploaded.</p>
+  </header>
+
+  <main>
+    <section class="editors" aria-label="Inputs">
+      <div class="pane" data-side="before">
+        <div class="pane-head">
+          <label for="before">Before</label>
+          <div class="pane-actions">
+            <button type="button" data-action="format">Format</button>
+            <button type="button" data-action="file">Open file</button>
+            <button type="button" data-action="clear">Clear</button>
+          </div>
+        </div>
+        <textarea id="before" spellcheck="false" autocomplete="off" placeholder='Paste JSON, or drop a .json file here&#10;&#10;{ "status": "ok" }'></textarea>
+        <p class="error" role="alert" hidden></p>
+      </div>
+
+      <div class="middle">
+        <button type="button" id="swap" title="Swap Before and After" aria-label="Swap Before and After">⇄</button>
+      </div>
+
+      <div class="pane" data-side="after">
+        <div class="pane-head">
+          <label for="after">After</label>
+          <div class="pane-actions">
+            <button type="button" data-action="format">Format</button>
+            <button type="button" data-action="file">Open file</button>
+            <button type="button" data-action="clear">Clear</button>
+          </div>
+        </div>
+        <textarea id="after" spellcheck="false" autocomplete="off" placeholder='Paste JSON, or drop a .json file here&#10;&#10;{ "status": "error" }'></textarea>
+        <p class="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section class="options" aria-label="Options">
+      <label class="opt">
+        <span>Match array items by field</span>
+        <input id="arrayKey" type="text" placeholder="e.g. id" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="opt grow">
+        <span>Ignore fields</span>
+        <input id="ignore" type="text" placeholder="e.g. updated_at, meta.request_id, items[*].etag" spellcheck="false" autocomplete="off">
+      </label>
+      <button type="button" id="example" class="secondary">Load example</button>
+    </section>
+
+    <section class="results" aria-live="polite">
+      <div class="results-head">
+        <div id="summary" class="summary"></div>
+        <div class="results-actions" hidden>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" data-view="list" aria-selected="true">Changes</button>
+            <button type="button" role="tab" data-view="tree" aria-selected="false">Tree</button>
+          </div>
+          <label class="check" id="unchangedToggle" hidden><input type="checkbox" id="showUnchanged"> Show unchanged</label>
+          <button type="button" id="copyMd" class="secondary">Copy as Markdown</button>
+          <button type="button" id="copyJson" class="secondary">Copy as JSON</button>
+        </div>
+      </div>
+      <div id="output"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Key order never counts as a change. <kbd>42</kbd> → <kbd>"42"</kbd> is flagged as a <em>type change</em>, because that's usually a bug.
+      · <a href="https://github.com/Jesut0ni/json-diff">Source on GitHub</a></p>
+  </footer>
+
+  <input type="file" id="fileInput" accept=".json,application/json,text/plain" hidden>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
