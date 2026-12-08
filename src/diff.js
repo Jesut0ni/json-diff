@@ -9,7 +9,8 @@
 //                                field is missing or not unique.
 //   ignore:      string[]        Fields to skip. A bare name ("updated_at") is ignored at
 //                                any depth; a path ("meta.request_id", "data[*].etag")
-//                                is ignored only there. [*] matches any array position.
+//                                is ignored only there. [*] matches any array position;
+//                                ["odd-key"] names a field that isn't a plain identifier.
 
 export const STATUS = Object.freeze({
   SAME: 'same',
@@ -58,11 +59,12 @@ function compileIgnore(pattern) {
     return !!last && 'key' in last && last.key === p;
   };
   const segs = [];
-  const re = /([^.[\]]+)|\[(\*|\d+)\]/g;
+  const re = /\[("(?:[^"\\]|\\.)*")\]|\[(\*|\d+)\]|([^.[\]]+)/g;
   let m;
   while ((m = re.exec(p))) {
-    if (m[1] !== undefined) segs.push({ key: m[1] });
-    else segs.push(m[2] === '*' ? { any: true } : { index: Number(m[2]) });
+    if (m[1] !== undefined) segs.push({ key: JSON.parse(m[1]) });
+    else if (m[2] !== undefined) segs.push(m[2] === '*' ? { any: true } : { index: Number(m[2]) });
+    else segs.push({ key: m[3] });
   }
   return (path) => {
     if (path.length !== segs.length) return false;
@@ -101,7 +103,7 @@ function compare(a, b, path, ctx) {
   if (ta !== tb) return node(STATUS.TYPE_CHANGED, path, a, b);
   if (ta === 'object') return compareObjects(a, b, path, ctx);
   if (ta === 'array') return compareArrays(a, b, path, ctx);
-  return node(Object.is(a, b) || a === b ? STATUS.SAME : STATUS.CHANGED, path, a, b);
+  return node(a === b ? STATUS.SAME : STATUS.CHANGED, path, a, b);
 }
 
 function rollUp(children, path, a, b) {

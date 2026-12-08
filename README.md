@@ -59,7 +59,7 @@ Open the [live version](https://jesut0ni.github.io/json-diff/), or run it locall
 | `$.items[id="itm_4"]` | The array item whose `id` is `"itm_4"` (when matching by `id`) |
 | `$["content-type"]` | A field whose name isn't a plain identifier |
 
-Ignore patterns use the same syntax without the `$`, plus `[*]` for any array position: `meta.request_id`, `data.items[*].etag`.
+Ignore patterns use the same syntax without the `$`, plus `[*]` for any array position: `meta.request_id`, `data.items[*].etag`, `headers["x-request-id"]`.
 
 ## Run it locally
 

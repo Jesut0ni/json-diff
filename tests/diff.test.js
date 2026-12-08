@@ -29,7 +29,7 @@ const brief = (changes) => changes.map((c) => [c.type, c.path]);
 
 test('identical documents have no changes', () => {
   const doc = { a: 1, b: [1, 2, { c: null }], d: 'x' };
-  assertEq(diff(doc, structuredCloneish(doc)), []);
+  assertEq(diff(doc, clone(doc)), []);
 });
 
 test('key order is not a difference', () => {
@@ -119,6 +119,12 @@ test('ignore a specific path, with [*] wildcard', () => {
   assertEq(diff(a, b, { ignore: ['$.meta.request_id', 'items'] }), []);
 });
 
+test('ignore a quoted key', () => {
+  const a = { headers: { 'x-request-id': 'a', 'content-type': 'json' } };
+  const b = { headers: { 'x-request-id': 'b', 'content-type': 'xml' } };
+  assertEq(brief(diff(a, b, { ignore: ['headers["x-request-id"]'] })), [['changed', '$.headers["content-type"]']]);
+});
+
 test('path ignore only applies at that path', () => {
   const changes = diff({ meta: { id: 1 }, id: 1 }, { meta: { id: 2 }, id: 2 }, { ignore: ['meta.id'] });
   assertEq(brief(changes), [['changed', '$.id']]);
@@ -164,6 +170,8 @@ test('markdown report', () => {
   if (!md.includes('| Changed | `$.a` | `1` | `2` |')) throw new Error(md);
   if (!md.includes('x\\|y')) throw new Error('pipes not escaped:\n' + md);
   assertEq(toMarkdown([]), '**JSON Diff:** no differences.');
+  const tick = toMarkdown(diff({ cmd: 'a' }, { cmd: 'run `ls`' }));
+  if (!tick.includes('`` "run `ls`" ``')) throw new Error('backticks not kept:\n' + tick);
 });
 
 test('json report', () => {
@@ -171,7 +179,7 @@ test('json report', () => {
   assertEq(r, { summary: { added: 0, removed: 1, changed: 0, type_changed: 0, total: 1 }, changes: [{ type: 'removed', path: '$.a', before: 1 }] });
 });
 
-function structuredCloneish(v) {
+function clone(v) {
   return JSON.parse(JSON.stringify(v));
 }
 

@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>JSON Diff: compare two API responses</title>
-  <meta name="claude:search" content="A developer tool for comparing two JSON documents side by side. Paste or drop a before and after API response and see every added, removed, changed or type-changed field with its path, as a table or a colour-coded tree. Similar to a text diff or diff checker, but aware of JSON structure, with options to match array items by id and ignore noisy fields.">
   <meta name="description" content="Compare two JSON documents or API responses and see exactly what was added, removed or changed, including nested fields and type changes. Runs entirely in your browser.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f6feb'/><text x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='white' text-anchor='middle'>{±}</text></svg>">
   <link rel="stylesheet" href="styles.css">
@@ -68,15 +67,15 @@
         <div id="summary" class="summary"></div>
         <div class="results-actions" hidden>
           <div class="tabs" role="tablist">
-            <button type="button" role="tab" data-view="list" aria-selected="true">Changes</button>
-            <button type="button" role="tab" data-view="tree" aria-selected="false">Tree</button>
+            <button type="button" role="tab" data-view="list" aria-selected="true" aria-controls="output">Changes</button>
+            <button type="button" role="tab" data-view="tree" aria-selected="false" aria-controls="output">Tree</button>
           </div>
           <label class="check" id="unchangedToggle" hidden><input type="checkbox" id="showUnchanged"> Show unchanged</label>
           <button type="button" id="copyMd" class="secondary">Copy as Markdown</button>
           <button type="button" id="copyJson" class="secondary">Copy as JSON</button>
         </div>
       </div>
-      <div id="output"></div>
+      <div id="output" role="tabpanel"></div>
     </section>
   </main>
 

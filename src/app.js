@@ -1,5 +1,5 @@
 import { diffTree, flatten, summarize, parseJSON, typeOf, STATUS } from './diff.js';
-import { toMarkdown, toJSON, preview } from './report.js';
+import { toMarkdown, toJSON, preview, LABEL, SYMBOL } from './report.js';
 import { EXAMPLE } from './example.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -20,9 +20,6 @@ const els = {
 };
 
 const state = { view: 'list', filter: null, tree: null, changes: [] };
-
-const LABEL = { added: 'Added', removed: 'Removed', changed: 'Changed', type_changed: 'Type changed' };
-const SYMBOL = { added: '+', removed: '−', changed: '~', type_changed: '⇄' };
 
 // Build DOM with textContent only, so pasted JSON can never inject HTML.
 function h(tag, attrs = {}, ...children) {
@@ -239,7 +236,7 @@ function valueBlock(n, pre, value, depth) {
 
 function renderTree(tree) {
   if (!tree) return h('div');
-  return h('div', { class: 'tree', role: 'tree' }, renderNode(tree, 0, els.showUnchanged.checked));
+  return h('div', { class: 'tree' }, renderNode(tree, 0, els.showUnchanged.checked));
 }
 
 // ---------- actions ----------

@@ -1,12 +1,14 @@
 // Turns a list of changes into text you can paste into a PR, issue or chat.
 import { summarize } from './diff.js';
 
-const LABEL = {
+export const LABEL = {
   added: 'Added',
   removed: 'Removed',
   changed: 'Changed',
   type_changed: 'Type changed',
 };
+
+export const SYMBOL = { added: '+', removed: '−', changed: '~', type_changed: '⇄' };
 
 export function preview(value, max = 80) {
   if (value === undefined) return '';
@@ -14,8 +16,11 @@ export function preview(value, max = 80) {
   return s.length > max ? s.slice(0, max - 1) + '…' : s;
 }
 
-function cell(s) {
-  return s.replace(/\|/g, '\\|').replace(/`/g, 'ˋ');
+// A Markdown table cell holding inline code. Pipes are escaped so they don't split the cell;
+// a value containing backticks gets a double-backtick code span.
+function code(s) {
+  s = s.replace(/\|/g, '\\|');
+  return s.includes('`') ? '`` ' + s + ' ``' : '`' + s + '`';
 }
 
 export function toMarkdown(changes) {
@@ -31,9 +36,9 @@ export function toMarkdown(changes) {
     '|---|---|---|---|',
   ];
   for (const c of changes) {
-    const b = c.before === undefined ? '' : '`' + cell(preview(c.before)) + '`';
-    const a = c.after === undefined ? '' : '`' + cell(preview(c.after)) + '`';
-    lines.push(`| ${LABEL[c.type]} | \`${cell(c.path)}\` | ${b} | ${a} |`);
+    const b = c.before === undefined ? '' : code(preview(c.before));
+    const a = c.after === undefined ? '' : code(preview(c.after));
+    lines.push(`| ${LABEL[c.type]} | ${code(c.path)} | ${b} | ${a} |`);
   }
   return lines.join('\n');
 }
