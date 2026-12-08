@@ -4,6 +4,8 @@ Compare two API responses and see exactly what changed: added, removed and chang
 
 **[Try it live →](https://jesut0ni.github.io/json-diff/)**
 
+![JSON Diff comparing two versions of an order from a payments API: 8 differences, including a number that became a string](docs/screenshot.png)
+
 [![CI](https://github.com/Jesut0ni/json-diff/actions/workflows/ci.yml/badge.svg)](https://github.com/Jesut0ni/json-diff/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
