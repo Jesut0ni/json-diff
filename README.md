@@ -104,7 +104,7 @@ tests/diff.test.js       engine tests
 
 `diffTree(before, after, options)` walks both documents together and returns one tree. Each node has a status: `same`, `added`, `removed`, `changed`, `type_changed`, or `nested` (a container with changes inside). `diff()` flattens that tree into the list of changes. The tree view renders the tree, and the table renders the list.
 
-The engine is a separate module with no DOM dependencies, so other projects can reuse it. The next project in this series, an API Response Explainer, builds on it.
+The engine is a separate module with no DOM dependencies, so other projects can reuse it. The next project in this series, [API Response Explainer](https://github.com/Jesut0ni/api-response-explainer), builds on it: its compare mode uses this engine to explain what changed between a working and a failing response.
 
 ```js
 import { diff } from './src/diff.js';
@@ -121,6 +121,10 @@ diff({ total: 100, items: [{ id: 1 }] }, { total: '100', items: [{ id: 1 }, { id
 - **Big integers:** numbers above 2^53 (some IDs, for example) lose precision when the browser parses JSON, so two different large IDs can look equal. If your IDs are that large, send them as strings.
 - **Array matching:** by default, array items are compared by position, so inserting an item at the start shows every later item as changed. Use **Match array items by field** for lists of records. If that field is missing or repeated in any item, the tool falls back to matching by position for that array.
 - **Very large documents** (tens of MB) work, but the tree view gets slow. Use the table view for those.
+
+## Read more
+
+[A text diff will not tell you what changed in your API. I built JSON Diff to fix it.](https://medium.com/@jesutoniomiye/a-text-diff-will-not-tell-you-what-changed-in-your-api-i-built-json-diff-to-fix-it-c328ab3a6d5e), the story behind this tool on Medium.
 
 ## License
 
